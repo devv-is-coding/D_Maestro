@@ -1,0 +1,34 @@
+# Ignore version control
+.git
+.gitignore
+
+# Ignore Docker files themselves
+.dockerignore
+Dockerfile
+docker-compose.yml
+
+# Ignore OS/IDE junk
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+*.swp
+*.swo
+
+# Ignore dependencies (we'll install inside container instead)
+node_modules
+vendor
+
+# Ignore logs and cache
+logs
+tmp/*
+!tmp/.gitkeep   # keep placeholder if you use one
+*.log
+
+# Ignore composer cache
+composer.lock
+composer.phar
+
+# Ignore environment configs (keep outside image)
+.env
+.env.*

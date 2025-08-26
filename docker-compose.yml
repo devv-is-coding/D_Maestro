@@ -1,0 +1,91 @@
+x-common: &common
+  restart: unless-stopped
+  networks:
+    - dmaestro_network
+
+x-common-env: &common_env
+  TZ: Asia/Manila
+
+x-php-env: &php_env
+  <<: *common_env
+  PHP_MEMORY_LIMIT: 256M
+  PHP_UPLOAD_MAX_FILESIZE: 64M
+  PHP_POST_MAX_SIZE: 64M
+
+services:
+  web:
+    build: 
+      context: ./D_MaestroAPI
+      dockerfile: Dockerfile
+    image: dmaestroweb
+    container_name: D_MaestroWEB
+    working_dir: /var/www/html
+    mem_limit: 512M
+    mem_reservation: 256M
+    volumes:
+      - ./D_MaestroAPI:/var/www/html
+      - php_session_data:/tmp
+    ports:
+      - "8080:80"
+      - "8000:8000"
+    depends_on:
+      mariadb:
+        condition: service_healthy
+    environment:
+      <<: *php_env
+      MYSQL_HOST: mariadb
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_DATABASE: dmaestrodb
+      APP_ENV: local
+      APP_DEBUG: true
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    <<: *common
+
+  mariadb:
+    image: mariadb:10.11
+    container_name: D_MaestroDB
+    mem_limit: 512M
+    mem_reservation: 256M
+    ports:
+      - "127.0.0.1:3306:3306"
+    environment:
+      <<: *common_env
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+      MYSQL_DATABASE: dmaestrodb
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    <<: *common
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: D_Maestro_phpmyadmin
+    mem_limit: 256M
+    environment:
+      <<: *common_env
+      PMA_HOST: mariadb
+      PMA_USER: root
+      PMA_PASSWORD: root
+    ports:
+      - "8081:80"
+    depends_on:
+      - mariadb
+    <<: *common
+
+networks:
+  dmaestro_network:
+
+volumes:
+  db_data:
+  php_session_data:
