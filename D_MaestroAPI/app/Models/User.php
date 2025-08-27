@@ -6,11 +6,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * The attributes that are mass assignable.
@@ -19,6 +20,8 @@ class User extends Authenticatable
      */
     protected $fillable = [
         'name',
+        'username',
+        'is_active',
         'email',
         'password',
     ];
@@ -44,5 +47,46 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function audioUser()
+    {
+        return $this->hasMany(AudioFile::class, 'user_id');
+    }
+    public function practiceUser()
+    {
+        return $this->hasMany(Practice::class, 'user_id');
+    }
+    public function audioFileCreatedBy()
+    {
+        return $this->hasMany(AudioFile::class, 'created_by');
+    }
+    public function audioFileDeletedBy()
+    {
+        return $this->hasMany(AudioFile::class, 'deleted_by');
+    }
+    public function musicSheetCreatedBy()
+    {
+        return $this->hasMany(MusicSheet::class, 'created_by');
+    }
+    public function musicSheetDeletedBy()
+    {
+        return $this->hasMany(MusicSheet::class, 'deleted_by');
+    }
+    public function practiceCreatedBy()
+    {
+        return $this->hasMany(Practice::class, 'created_by');
+    }
+    public function practiceDeletedBy()
+    {
+        return $this->hasMany(Practice::class, 'deleted_by');
+    }
+    public function transpositionCreatedBy()
+    {
+        return $this->hasMany(Transposition::class, 'created_by');
+    }
+    public function transpositionDeletedBy()
+    {
+        return $this->hasMany(Transposition::class, 'deleted_by');
     }
 }

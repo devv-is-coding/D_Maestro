@@ -46,6 +46,29 @@ services:
       retries: 5
     <<: *common
 
+  python-api:
+    build:
+      context: ./python-api
+      dockerfile: Dockerfile
+    image: dmaestro-python-api
+    container_name: D_MaestroAPI
+    mem_limit: 512M
+    mem_reservation: 256M
+    volumes:
+      - ./python-api:/app
+    ports:
+      - "5000:8000"   # Maps container port 8000 (FastAPI) to host port 5000
+    environment:
+      <<: *common_env
+    depends_on:
+      - mariadb
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/docs || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    <<: *common
+
   mariadb:
     image: mariadb:10.11
     container_name: D_MaestroDB
